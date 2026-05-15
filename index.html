@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dom Diego - Agendamento</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        /* Paleta Minimalista & Premium: Preto, Cinza e Branco */
+        :root {
+            --bg-fundo: #000000;
+            --bg-app: #080808;
+            --cor-primaria: #ffffff;
+            --cor-primaria-hover: #e6e6e6;
+            --texto-claro: #ffffff;
+            --texto-mutado: #999999;
+            --bolha-bot: #141414;
+            --bolha-user: #ffffff;
+            --borda-suave: #2a2a2a;
+        }
+
+        body { font-family: 'Montserrat', sans-serif; background-color: var(--bg-fundo); margin: 0; display: flex; justify-content: center; align-items: center; height: 100vh; }
+        
+        #app-container { width: 100%; max-width: 420px; height: 100vh; max-height: 850px; background-color: var(--bg-app); display: flex; flex-direction: column; overflow: hidden; position: relative; border-radius: 12px; border: 1px solid var(--borda-suave); box-shadow: 0 10px 40px rgba(0,0,0,0.8); }
+
+        /* CABEÇALHO COM EFEITO VIDRO SUAVE */
+        header { background: rgba(8, 8, 8, 0.85); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px); padding: 15px 20px; display: flex; align-items: center; justify-content: space-between; border-bottom: 1px solid var(--borda-suave); z-index: 10; }
+        .header-left { display: flex; align-items: center; gap: 12px; }
+        .avatar { width: 45px; height: 45px; background-color: #111; border: 2px solid var(--cor-primaria); border-radius: 50%; background-image: url('logo.png'); background-size: cover; background-position: center; }
+        .contact-info h1 { margin: 0; font-size: 1.1rem; color: var(--cor-primaria); font-weight: 700; text-transform: uppercase; letter-spacing: 1px;}
+        .contact-info span { font-size: 0.75rem; color: var(--texto-mutado); text-transform: uppercase; letter-spacing: 1px;}
+        .header-right { display: flex; align-items: center; gap: 10px; }
+        
+        .btn-acc-header { background-color: transparent; color: var(--texto-mutado); border: 1px solid #333; border-radius: 8px; padding: 6px 10px; font-size: 0.8rem; cursor: pointer; transition: all 0.3s ease; font-weight: 500;}
+        .btn-acc-header.ativo { background-color: var(--cor-primaria); color: #000; border-color: var(--cor-primaria); font-weight: 700; }
+        .btn-agenda-header { background-color: transparent; color: var(--texto-claro); border: 1px solid var(--cor-primaria); border-radius: 6px; padding: 6px 10px; font-size: 0.7rem; font-weight: 600; cursor: pointer; text-transform: uppercase; transition: all 0.3s ease; }
+        .btn-agenda-header:hover { background-color: var(--cor-primaria); color: #000; }
+
+        /* CHAT E ANIMAÇÕES SUAVES */
+        #chat-area { flex-grow: 1; padding: 25px 20px; overflow-y: auto; display: flex; flex-direction: column; gap: 16px; scroll-behavior: smooth; }
+        #chat-area::-webkit-scrollbar { width: 4px; }
+        #chat-area::-webkit-scrollbar-thumb { background: #444; border-radius: 10px; }
+        
+        /* Transição super suave para as mensagens */
+        .msg-container { display: flex; flex-direction: column; max-width: 85%; animation: slideUpFade 0.4s cubic-bezier(0.2, 0.8, 0.2, 1); }
+        @keyframes slideUpFade { from { opacity: 0; transform: translateY(15px); } to { opacity: 1; transform: translateY(0); } }
+        
+        .sent { align-self: flex-end; }
+        .received { align-self: flex-start; }
+        
+        .bubble { padding: 14px 18px; border-radius: 18px; font-size: 0.95rem; line-height: 1.5; }
+        .sent .bubble { background-color: var(--bolha-user); color: #000; font-weight: 600; border-bottom-right-radius: 4px; }
+        .received .bubble { background-color: var(--bolha-bot); color: var(--texto-claro); border-bottom-left-radius: 4px; border: 1px solid #1f1f1f; }
+        
+        .foto-barbeiro { width: 100%; border-radius: 12px; margin-top: 10px; margin-bottom: 10px; border: 1px solid #222; opacity: 0.9;}
+
+        /* BOTÕES INTERATIVOS GERAIS */
+        .chat-options { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+        
+        /* BOTÕES DE DATAS (Scroll Horizontal Suave) */
+        .scroll-horizontal { display: flex; flex-wrap: nowrap; overflow-x: auto; gap: 10px; padding-bottom: 8px; margin-top: 12px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+        .scroll-horizontal::-webkit-scrollbar { display: none; /* Oculta a barra pra ficar elegante no celular */ }
+        .scroll-horizontal .btn-option { flex: 0 0 auto; white-space: nowrap; }
+
+        .btn-option { background-color: transparent; color: var(--cor-primaria); border: 1px solid var(--cor-primaria); padding: 12px 18px; border-radius: 25px; cursor: pointer; font-size: 0.85rem; font-family: 'Montserrat', sans-serif; transition: all 0.2s ease; text-align: center; font-weight: 600; }
+        .btn-option:hover { background-color: var(--cor-primaria); color: #000; transform: translateY(-2px); }
+        
+        .btn-confirmar { background-color: var(--cor-primaria); color: #000; border: none; padding: 14px; border-radius: 12px; width: 100%; font-weight: 700; font-size: 1rem; margin-top: 15px; cursor: pointer; font-family: 'Montserrat', sans-serif; transition: all 0.2s ease; }
+        .btn-confirmar:hover { background-color: var(--cor-primaria-hover); transform: translateY(-2px); }
+        
+        .btn-pular { background-color: transparent; color: var(--texto-mutado); border: 1px solid #333; padding: 12px 18px; border-radius: 25px; cursor: pointer; font-size: 0.85rem; font-family: 'Montserrat', sans-serif; transition: all 0.2s ease; width: 100%; text-align: center; margin-top: 8px; }
+        .btn-pular:hover { background-color: #222; color: white; }
+        
+        .resumo-box { background: #0a0a0a; padding: 18px; border-radius: 12px; border-left: 3px solid var(--cor-primaria); margin: 15px 0; font-size: 0.9rem; border: 1px solid #1a1a1a; line-height: 1.8;}
+
+        /* PAINEL VIP (Histórico) */
+        #painel-agendamento { display: none; position: absolute; top: 0; left: 0; width: 100%; height: 100%; background-color: rgba(0, 0, 0, 0.95); z-index: 100; justify-content: center; align-items: center; opacity: 0; transition: opacity 0.3s ease; }
+        #painel-agendamento.ativo { opacity: 1; }
+        .painel-card { background-color: #0d0d0d; width: 85%; max-height: 80%; overflow-y: auto; padding: 30px 25px; border-radius: 18px; color: var(--texto-claro); text-align: center; border: 1px solid #222; }
+        .painel-card h2 { color: var(--cor-primaria); margin-top: 0; margin-bottom: 20px; font-size: 1.2rem; font-weight: 700;}
+        .agendamento-item { text-align: left; margin-bottom: 15px; font-size: 0.9rem; line-height: 1.6; background: #050505; padding: 18px; border-radius: 12px; border: 1px solid #1a1a1a;}
+        .agendamento-item span { color: var(--cor-primaria); font-weight: 700; float: right; }
+        .btn-fechar { background-color: #1a1a1a; color: var(--texto-claro); border: 1px solid #333; padding: 12px; border-radius: 10px; width: 100%; font-weight: 600; cursor: pointer; margin-top: 15px; transition: all 0.2s ease;}
+        .btn-fechar:hover { background: #222; }
+        .btn-cancelar { background-color: #990000; color: white; border: none; padding: 10px; border-radius: 8px; width: 100%; font-weight: 600; font-size: 0.85rem; cursor: pointer; margin-top: 15px; transition: all 0.2s ease;}
+        .btn-cancelar:hover { background-color: #cc0000; }
+
+        /* RODAPÉS */
+        #footer-normal { background-color: var(--bg-app); padding: 15px 20px; display: flex; gap: 12px; align-items: center; border-top: 1px solid var(--borda-suave); }
+        .input-wrapper { flex-grow: 1; background-color: #111; border-radius: 30px; display: flex; padding: 0 20px; height: 50px; border: 1px solid #222; transition: all 0.3s ease; }
+        .input-wrapper:focus-within { border-color: var(--cor-primaria); background-color: #1a1a1a;}
+        .input-wrapper input { flex-grow: 1; background: transparent; border: none; color: var(--texto-claro); font-size: 0.95rem; outline: none; font-family: 'Montserrat', sans-serif;}
+        .action-btn { background-color: var(--cor-primaria); color: #000; border: none; width: 45px; height: 45px; border-radius: 50%; display: flex; justify-content: center; align-items: center; font-size: 1.2rem; cursor: pointer; transition: all 0.2s ease; }
+        .action-btn:hover { background-color: var(--cor-primaria-hover); transform: scale(1.05); }
+
+        #footer-acessivel { display: none; background-color: var(--bg-app); padding: 20px 15px; justify-content: space-around; border-top: 1px solid var(--borda-suave);}
+        .acc-btn { background-color: #111; color: var(--texto-claro); border: 1px solid #333; border-radius: 12px; padding: 15px 10px; font-size: 0.9rem; cursor: pointer; width: 30%; font-weight: 600; transition: all 0.2s ease; font-family: 'Montserrat', sans-serif;}
+        .acc-btn:hover { border-color: var(--cor-primaria); }
+        #btn-mic-acc { background-color: var(--cor-primaria); color: black; border: none;}
+        #btn-mic-acc.gravando { background-color: #cc0000; color: white; animation: pulse 1s infinite; }
+        @keyframes pulse { 0% { transform: scale(1); } 50% { transform: scale(1.05); } 100% { transform: scale(1); } }
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <div class="header-left">
+                <div class="avatar"></div>
+                <div class="contact-info">
+                    <h1>DOM DIEGO</h1>
+                    <span>Atendimento</span>
+                </div>
+            </div>
+            <div class="header-right">
+                <button id="btn-acc-header" class="btn-acc-header" onclick="alternarAcessibilidade()">🗣️ Voz</button>
+                <button class="btn-agenda-header" onclick="abrirPainel()">Agendamentos</button>
+            </div>
+        </header>
+
+        <div id="chat-area"></div>
+
+        <div id="painel-agendamento">
+            <div class="painel-card">
+                <h2>MEUS AGENDAMENTOS</h2>
+                <div id="info-agendamento"></div>
+                <button class="btn-fechar" onclick="fecharPainel()">Voltar para o Chat</button>
+            </div>
+        </div>
+
+        <div id="footer-normal">
+            <div class="input-wrapper">
+                <input type="text" id="campo-texto" placeholder="Mensagem..." onkeypress="if(event.key === 'Enter') enviarTexto()">
+            </div>
+            <button class="action-btn" onclick="enviarTexto()">&#10148;</button>
+        </div>
+
+        <div id="footer-acessivel">
+            <button class="acc-btn" onclick="enviarMensagem('Sim')">👍 Sim</button>
+            <button class="acc-btn" id="btn-mic-acc" onclick="iniciarVoz()">🎙️ Falar</button>
+            <button class="acc-btn" onclick="enviarMensagem('Não')">👎 Não</button>
+        </div>
+    </div>
+
+    <script>
+        const chatArea = document.getElementById('chat-area');
+        const campoTexto = document.getElementById('campo-texto');
+        
+        let estado = 0; 
+        let modoAcessibilidade = false;
+
+        let historicoAgendamentos = [];
+        let agendamentoAtual = { nome: "", servico: "", profissional: "Diego", data: "", horario: "", telefone: "", email: "" };
+        
+        // Simulação de horários padrão que o Diego atende
+        const horariosPadrao = ["09:00", "10:00", "11:00", "14:00", "15:00", "16:00", "17:00", "18:00"];
+
+        // Função geradora de botões dos próximos 7 dias
+        function getProximosDias() {
+            const diasBotao = [];
+            const diasSemana = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
+            
+            for(let i = 0; i < 7; i++) {
+                let data = new Date();
+                data.setDate(data.getDate() + i);
+                
+                // Formata DD/MM
+                let diaStr = String(data.getDate()).padStart(2, '0');
+                let mesStr = String(data.getMonth() + 1).padStart(2, '0');
+                let dataFormatada = `${diaStr}/${mesStr}`;
+                
+                // Define o nome amigável
+                let nomeDia = "";
+                if(i === 0) nomeDia = "Hoje";
+                else if(i === 1) nomeDia = "Amanhã";
+                else nomeDia = diasSemana[data.getDay()];
+                
+                diasBotao.push({ label: `${nomeDia} (${dataFormatada})`, valor: dataFormatada });
+            }
+            return diasBotao;
+        }
+
+        function adicionarMensagemHTML(conteudoHTML, tipo) {
+            const div = document.createElement('div');
+            div.className = `msg-container ${tipo}`;
+            div.innerHTML = `<div class="bubble">${conteudoHTML}</div>`;
+            chatArea.appendChild(div);
+            // Scroll suave
+            chatArea.scrollTo({ top: chatArea.scrollHeight, behavior: 'smooth' });
+        }
+
+        function falarTexto(texto) {
+            if(modoAcessibilidade) {
+                let textoLimpo = texto.replace(/<[^>]*>?/gm, '').replace(/[✂️🪒📐👊👍👎✔️❌🥂📅]/g, '');
+                const fala = new SpeechSynthesisUtterance(textoLimpo);
+                fala.lang = 'pt-BR';
+                window.speechSynthesis.speak(fala);
+            }
+        }
+
+        function botResponde(mensagemUser) {
+            const msg = mensagemUser.trim();
+            setTimeout(() => {
+                let respostaHTML = "";
+                let textoFala = "";
+
+                // ESTADO 0: NOME -> PEDE SERVIÇO
+                if (estado === 0) {
+                    agendamentoAtual.nome = msg;
+                    respostaHTML = `
+                        Seja bem-vindo, <b>${agendamentoAtual.nome}</b>.<br><br>
+                        O barbeiro <b>Diego</b> está à sua disposição.<br>
+                        <img src="diego.jpg" alt="Foto do Diego" class="foto-barbeiro" onerror="this.style.display='none';"><br>
+                        O que faremos hoje?
+                        <div class="chat-options">
+                            <button class="btn-option" onclick="enviarMensagem('Corte de Cabelo')">Cabelo</button>
+                            <button class="btn-option" onclick="enviarMensagem('Fazer a Barba')">Barba</button>
+                            <button class="btn-option" onclick="enviarMensagem('Cabelo + Barba')">Cabelo & Barba</button>
+                            <button class="btn-option" onclick="enviarMensagem('Sobrancelha')">Sobrancelha</button>
+                        </div>
+                    `;
+                    textoFala = `Seja bem-vindo, ${agendamentoAtual.nome}. O que faremos hoje?`;
+                    estado = 1;
+                } 
+                
+                // ESTADO 1: SERVIÇO -> PEDE DATA (BOTÕES)
+                else if (estado === 1) {
+                    agendamentoAtual.servico = msg;
+                    
+                    // Gera os botões dos próximos dias
+                    let diasDisponiveis = getProximosDias();
+                    let botoesDias = diasDisponiveis.map(d => `<button class="btn-option" onclick="enviarMensagem('${d.label}')">${d.label}</button>`).join('');
+
+                    respostaHTML = `
+                        Perfeito. <b>${agendamentoAtual.servico}</b> com o Diego.<br><br>
+                        Para qual dia você deseja agendar? Deslize para ver mais:
+                        <div class="scroll-horizontal">
+                            ${botoesDias}
+                        </div>
+                    `;
+                    textoFala = `Perfeito. Para qual dia você deseja agendar? Escolha nas opções.`;
+                    estado = 2;
+                }
+
+                // ESTADO 2: DATA -> PEDE HORÁRIO (BOTÕES)
+                else if (estado === 2) {
+                    agendamentoAtual.data = msg; // Guarda o que ele clicou (ex: "Hoje (15/05)")
+                    
+                    let botoesHorarios = horariosPadrao.map(h => `<button class="btn-option" onclick="enviarMensagem('${h}')">${h}</button>`).join('');
+
+                    respostaHTML = `
+                        Certo, para <b>${agendamentoAtual.data}</b>.<br><br>
+                        Qual o melhor horário para você?
+                        <div class="chat-options">
+                            ${botoesHorarios}
+                        </div>
+                    `;
+                    textoFala = `Certo. Selecione agora o melhor horário para você.`;
+                    estado = 3;
+                }
+
+                // ESTADO 3: HORÁRIO -> PEDE WHATSAPP
+                else if (estado === 3) {
+                    agendamentoAtual.horario = msg;
+                    respostaHTML = `
+                        Horário selecionado: <b>${agendamentoAtual.horario}</b>.<br><br>
+                        Para enviarmos a confirmação, <b>qual o seu número de WhatsApp?</b> (com DDD)
+                    `;
+                    textoFala = `Horário selecionado. Por favor, digite o seu número de WhatsApp com DDD.`;
+                    estado = 4;
+                }
+
+                // ESTADO 4: WHATSAPP -> PEDE E-MAIL (PULAR)
+                else if (estado === 4) {
+                    agendamentoAtual.telefone = msg;
+                    respostaHTML = `
+                        Anotado.<br><br>
+                        Gostaria de receber o comprovante por e-mail?<br>
+                        <b>Digite seu e-mail</b> ou clique em <b>Pular</b>.
+                        <button class="btn-pular" onclick="enviarMensagem('Pular')">Pular esta etapa</button>
+                    `;
+                    textoFala = `Gostaria de receber o comprovante por e-mail? Digite o e-mail ou diga Pular.`;
+                    estado = 5;
+                }
+                
+                // ESTADO 5: E-MAIL -> MOSTRA RESUMO
+                else if (estado === 5) {
+                    agendamentoAtual.email = msg.toLowerCase() === 'pular' ? "Não informado" : msg;
+                    
+                    respostaHTML = `
+                        Confira os detalhes da sua reserva:<br>
+                        <div class="resumo-box">
+                            <b>Serviço:</b> ${agendamentoAtual.servico}<br>
+                            <b>Barbeiro:</b> ${agendamentoAtual.profissional}<br>
+                            <b>Data:</b> ${agendamentoAtual.data}<br>
+                            <b>Horário:</b> ${agendamentoAtual.horario}<br>
+                            <b>WhatsApp:</b> ${agendamentoAtual.telefone}<br>
+                        </div>
+                        <button class="btn-confirmar" onclick="enviarMensagem('Confirmar Reserva')">✔️ Confirmar Reserva</button>
+                        <button class="btn-option" style="margin-top:8px; border-color:#333; color:#888;" onclick="enviarMensagem('Cancelar tudo')">❌ Refazer</button>
+                    `;
+                    textoFala = `Resumo pronto. Diga Sim para confirmar, ou Não para refazer.`;
+                    estado = 6;
+                }
+                
+                // ESTADO 6: CONFIRMAÇÃO -> SALVA HISTÓRICO E PERGUNTA SE QUER NOVO
+                else if (estado === 6) {
+                    if (msg.includes('Confirmar') || msg.toLowerCase() === 'sim') {
+                        // Salva no histórico
+                        historicoAgendamentos.push({ ...agendamentoAtual });
+                        
+                        respostaHTML = `
+                            Reserva efetuada com sucesso!<br><br>
+                            Sua vaga está garantida. Consulte seus agendamentos no botão superior.<br><br>
+                            <b>Gostaria de agendar mais algum serviço?</b>
+                            <div class="chat-options">
+                                <button class="btn-option" onclick="enviarMensagem('Sim')">Sim, agendar outro</button>
+                                <button class="btn-option" onclick="enviarMensagem('Não')">Não, encerrar</button>
+                            </div>
+                        `;
+                        textoFala = `Reserva efetuada com sucesso! Gostaria de agendar mais algum serviço?`;
+                        estado = 7; 
+                    } else {
+                        respostaHTML = `Sem problemas. Vamos reiniciar. Qual o seu nome?`;
+                        textoFala = `Sem problemas. Vamos reiniciar. Qual o seu nome?`;
+                        estado = 0;
+                    }
+                }
+
+                // ESTADO 7: NOVA RESERVA OU ENCERRAMENTO
+                else if (estado === 7) {
+                    if (msg.toLowerCase() === 'sim' || msg.includes('agendar')) {
+                        respostaHTML = `
+                            Perfeito. O que mais vamos fazer?
+                            <div class="chat-options">
+                                <button class="btn-option" onclick="enviarMensagem('Corte de Cabelo')">Cabelo</button>
+                                <button class="btn-option" onclick="enviarMensagem('Fazer a Barba')">Barba</button>
+                                <button class="btn-option" onclick="enviarMensagem('Sobrancelha')">Sobrancelha</button>
+                            </div>
+                        `;
+                        textoFala = "O que mais vamos fazer?";
+                        estado = 1; 
+                    } else {
+                        respostaHTML = `Foi um prazer atendê-lo. A equipe Dom Diego aguarda você. Até logo!`;
+                        textoFala = "Foi um prazer atendê-lo. Até logo!";
+                        estado = 8; 
+                    }
+                }
+
+                // ESTADO 8: MODO ESPERA
+                else if (estado === 8) {
+                    respostaHTML = `
+                        Olá novamente! Deseja fazer um novo agendamento?
+                        <div class="chat-options">
+                            <button class="btn-option" onclick="enviarMensagem('Sim')">Sim, agendar</button>
+                        </div>
+                    `;
+                    textoFala = "Olá novamente! Deseja fazer um novo agendamento?";
+                    estado = 7; 
+                }
+
+                adicionarMensagemHTML(respostaHTML, 'received');
+                falarTexto(textoFala);
+            }, 600); // 0.6s de "pensamento"
+        }
+
+        function enviarMensagem(texto) {
+            if (texto.trim() === "") return;
+            adicionarMensagemHTML(texto, 'sent');
+            botResponde(texto);
+        }
+
+        function enviarTexto() {
+            enviarMensagem(campoTexto.value);
+            campoTexto.value = "";
+        }
+
+        // --- ACESSIBILIDADE ---
+        function alternarAcessibilidade() {
+            modoAcessibilidade = !modoAcessibilidade;
+            const btnAcc = document.getElementById('btn-acc-header');
+            if (modoAcessibilidade) {
+                btnAcc.classList.add('ativo');
+                document.getElementById('footer-normal').style.display = 'none';
+                document.getElementById('footer-acessivel').style.display = 'flex';
+                falarTexto("Modo de voz ativado.");
+            } else {
+                btnAcc.classList.remove('ativo');
+                document.getElementById('footer-normal').style.display = 'flex';
+                document.getElementById('footer-acessivel').style.display = 'none';
+                window.speechSynthesis.cancel();
+            }
+        }
+
+        function iniciarVoz() {
+            window.SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+            if(!window.SpeechRecognition) { alert("Navegador não suporta voz."); return; }
+            const recognition = new SpeechRecognition();
+            recognition.lang = 'pt-BR';
+            recognition.onstart = () => document.getElementById('btn-mic-acc').classList.add('gravando');
+            recognition.onspeechend = () => document.getElementById('btn-mic-acc').classList.remove('gravando');
+            recognition.onresult = (e) => enviarMensagem(e.results[0][0].transcript);
+            recognition.start();
+        }
+
+        // --- PAINEL DE AGENDAMENTOS (HISTÓRICO) ---
+        function abrirPainel() {
+            const painel = document.getElementById('painel-agendamento');
+            const info = document.getElementById('info-agendamento');
+            
+            if (historicoAgendamentos.length > 0) {
+                let html = "";
+                historicoAgendamentos.forEach((agendamento, index) => {
+                    html += `
+                        <div class="agendamento-item">
+                            Serviço:<br><span>${agendamento.servico}</span><br clear="all">
+                            Data:<br><span>${agendamento.data}</span><br clear="all">
+                            Horário:<br><span>${agendamento.horario}</span><br clear="all">
+                            <button class="btn-cancelar" onclick="cancelarAgendamento(${index})">Cancelar Serviço</button>
+                        </div>
+                    `;
+                });
+                info.innerHTML = html;
+            } else {
+                info.innerHTML = `
+                    <div style="text-align: center; color: #888; font-size: 0.95rem; padding: 10px 0;">
+                        Você ainda não possui nenhum agendamento.
+                    </div>
+                `;
+            }
+            
+            painel.style.display = 'flex';
+            // Efeito suave de entrada
+            setTimeout(() => { painel.classList.add('ativo'); }, 10);
+        }
+
+        function fecharPainel() {
+            const painel = document.getElementById('painel-agendamento');
+            painel.classList.remove('ativo');
+            setTimeout(() => { painel.style.display = 'none'; }, 300); // Espera animação
+        }
+
+        function cancelarAgendamento(index) {
+            let agendamentoCancelado = historicoAgendamentos[index];
+            historicoAgendamentos.splice(index, 1);
+            fecharPainel();
+            
+            adicionarMensagemHTML(`⚠️ Sua reserva de <b>${agendamentoCancelado.servico} (${agendamentoCancelado.data} às ${agendamentoCancelado.horario})</b> foi cancelada.`, 'received');
+            falarTexto("Sua reserva foi cancelada.");
+            
+            if (historicoAgendamentos.length === 0) {
+                setTimeout(() => {
+                    estado = 0;
+                    adicionarMensagemHTML(`Sua lista de agendamentos está vazia agora. Se quiser marcar novamente, me diga seu nome!`, 'received');
+                }, 1500);
+            }
+        }
+
+        window.onload = () => {
+            adicionarMensagemHTML("Olá. Bem-vindo ao atendimento da Barbearia Dom Diego.<br><br>Para iniciar, <b>como gostaria de ser chamado?</b>", 'received');
+        };
+    </script>
+</body>
+</html>
